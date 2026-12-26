@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: dicha-bingo-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ADMIN_SECRET
+        generateValue: true
+      - key: DEFAULT_STAKE
+        value: "10"
+
+  - type: worker
+    name: dicha-bingo-bot
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python bot.py
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: ADMIN_ID
+        sync: false
+      - key: ADMIN_SECRET
+        fromService:
+          type: web
+          name: dicha-bingo-api
+          envVarKey: ADMIN_SECRET
+      - key: SUPPORT_USERNAME
+        sync: false
+      - key: BACKEND_URL
+        sync: false
+      - key: WEB_APP_URL
+        value: https://dagimawiyishak585-debug.github.io/Dicha-Bingo/
